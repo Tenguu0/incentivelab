@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IncentiveLab — Anti-Gaming Simulator for Bittensor Subnets</title>
+<style>
+  /* Design tokens: primitive -> semantic -> component (design-system skill) */
+  :root{
+    --ink-950:#070b12;--ink-900:#0b111d;--ink-850:#101827;--ink-800:#162033;--ink-700:#22304a;
+    --mist-100:#eef3fb;--mist-300:#b9c6dc;--mist-500:#8496b5;
+    --tao:#f5b544;--signal:#4cc2ff;--danger:#ff7070;--safe:#3fd68f;
+    --bg:var(--ink-950);--surface:var(--ink-900);--surface-2:var(--ink-850);--line:var(--ink-700);
+    --text:var(--mist-100);--muted:var(--mist-500);--accent:var(--tao);--bad:var(--danger);--good:var(--safe);
+    --panel-bg:linear-gradient(180deg,var(--surface-2),var(--surface));--panel-border:1px solid var(--line);
+    --radius:16px;--gap:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--text);background:
+    radial-gradient(900px 420px at 85% -10%,rgba(245,181,68,.10),transparent 60%),
+    radial-gradient(700px 380px at -10% 0%,rgba(76,194,255,.08),transparent 55%),var(--bg);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  header,main,footer{max-width:1180px;margin:auto;padding-left:22px;padding-right:22px}
+  header{padding-top:34px;padding-bottom:6px;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between}
+  .brand{display:flex;gap:14px;align-items:center}
+  .mark{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#1a1204;
+    background:linear-gradient(145deg,#ffd27a,var(--tao) 55%,#c77f1a);box-shadow:0 8px 24px rgba(245,181,68,.25)}
+  h1{margin:0;font-size:34px;letter-spacing:-.02em;line-height:1} h1 span{color:var(--accent)}
+  .tag{color:var(--muted);font-size:13px;margin-top:5px}
+  .sub{color:var(--mist-300);max-width:640px;line-height:1.55;margin:0;font-size:15px}
+  .verdict{margin:18px auto 0;max-width:1180px;padding:0 22px}
+  .verdict-in{border:var(--panel-border);border-left:4px solid var(--accent);border-radius:12px;padding:13px 16px;
+    background:linear-gradient(90deg,rgba(245,181,68,.10),rgba(76,194,255,.05));font-size:15px;line-height:1.5}
+  .verdict-in b{color:var(--accent)}
+  main{min-width:0;padding-top:18px;padding-bottom:34px;display:grid;grid-template-columns:308px 1fr;gap:var(--gap);align-items:start}
+  @media(max-width:860px){main{grid-template-columns:1fr}h1{font-size:28px}}
+  .panel{min-width:0;background:var(--panel-bg);border:var(--panel-border);border-radius:var(--radius);padding:18px;
+    box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  .panel h2,.panel h3{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+  .hint{color:var(--muted);font-size:12.5px;line-height:1.5;margin:0 0 8px}
+  label{display:flex;justify-content:space-between;font-size:13px;color:var(--mist-300);margin:16px 0 6px}
+  .val{color:var(--accent);font-weight:700}
+  select{width:100%;background:var(--ink-950);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+  select:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+  input[type=range]{width:100%;accent-color:var(--tao);height:26px}
+  button{background:linear-gradient(145deg,#ffd27a,var(--tao));color:#1a1204;border:0;border-radius:10px;
+    padding:11px 16px;font-weight:800;cursor:pointer;margin:16px 8px 0 0;font-size:14px}
+  button:hover{filter:brightness(1.06)} button.ghost{background:transparent;color:var(--signal);border:1px solid var(--ink-700)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel-bg);border:var(--panel-border);
+    border-radius:var(--radius);overflow:hidden;margin-bottom:var(--gap);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+  @media(max-width:640px){.kpis{grid-template-columns:1fr 1fr}}
+  .kpi{padding:16px 18px;border-left:1px solid var(--line)} .kpi:first-child{border-left:0}
+  @media(max-width:640px){.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+  .kpi .k{font-size:12px;color:var(--muted);line-height:1.35;min-height:32px}
+  .kpi .v{font-size:30px;font-weight:850;letter-spacing:-.02em;margin-top:2px}
+  .kpi .d{font-size:12px;color:var(--muted);margin-top:3px}
+  .bad{color:var(--bad)} .good{color:var(--good)} .gold{color:var(--accent)}
+  canvas{width:100%;height:280px;display:block}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mist-300);margin:2px 0 10px}
+  .sw{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left} th{color:var(--muted);font-weight:600;font-size:12.5px}
+  tbody tr{transition:background .15s} tbody tr:hover{background:rgba(76,194,255,.05)}
+  tr.sel td{color:var(--accent);font-weight:750;background:rgba(245,181,68,.06)}
+  .leakbar{display:inline-block;height:7px;border-radius:4px;background:var(--bad);vertical-align:middle;margin-left:8px;min-width:2px}
+  footer{padding-bottom:34px;color:var(--muted);font-size:13px;line-height:1.65}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark" aria-hidden="true">τ</div>
+    <div><h1>Incentive<span>Lab</span></h1><div class="tag">Anti-gaming simulator for Bittensor subnets · Track 2</div></div></div>
+  <p class="sub">How much emission leaks to attackers? Test weight-copying, Sybil floods, collusion
+  rings and lazy miners against each validator scoring scheme — locally and deterministically,
+  before you deploy to testnet.</p>
+</header>
+<div class="verdict"><div class="verdict-in" id="verdict" role="status">Running simulation…</div></div>
+<main>
+  <section class="panel" aria-label="Controls"><h2>Attack setup</h2><p class="hint">Same seeded population (seed 42) for every scheme, so differences come from scoring alone.</p>
+    <label for="preset">Attack preset</label>
+    <select id="preset">
+      <option value="honest-baseline">Honest baseline</option>
+      <option value="weight-copy" selected>Weight-copy attack</option>
+      <option value="sybil-flood">Sybil flood</option>
+      <option value="collusion-ring">Collusion ring</option>
+      <option value="lazy-miners">Lazy miners</option>
+      <option value="mixed-attack">Mixed attack</option>
+    </select>
+    <label for="scheme">Validator scoring scheme</label>
+    <select id="scheme">
+      <option value="naive_mean">Naive mean</option>
+      <option value="median">Median</option>
+      <option value="trimmed_mean">Trimmed mean</option>
+      <option value="ema">EMA smoothing</option>
+      <option value="commit_reveal">Commit–reveal delay</option>
+    </select>
+    <label>Gullible validators <span class="val" id="gullibleVal"></span></label>
+    <input type="range" id="gullible" min="0" max="80" value="35">
+    <label>Attacker UIDs <span class="val" id="attackersVal"></span></label>
+    <input type="range" id="attackers" min="0" max="32" value="8">
+    <label>Rounds <span class="val" id="roundsVal"></span></label>
+    <input type="range" id="rounds" min="10" max="200" step="10" value="60">
+    <button id="run">Run simulation</button>
+    <button id="exportJson" class="ghost">Export JSON</button>
+    <button id="exportMd" class="ghost">Export Markdown</button>
+  </section>
+  <section style="min-width:0">
+    <div class="kpis">
+      <div class="kpi"><div class="k">Attacker emission share</div><div class="v bad" id="mAttacker">–</div><div class="d">what attackers actually collect</div></div>
+      <div class="kpi"><div class="k">Fair share (true work)</div><div class="v" id="mFair">–</div><div class="d">what their real work deserves</div></div>
+      <div class="kpi"><div class="k">Emission leakage</div><div class="v" id="mLeak">–</div><div class="d">attacker minus fair, in points</div></div>
+      <div class="kpi"><div class="k">Suppressed at round</div><div class="v good" id="mSupp">–</div><div class="d">when leakage falls to ~zero</div></div>
+    </div>
+    <div class="panel"><h3>Emission over rounds</h3>
+      <div class="legend"><span><span class="sw" style="background:#ff7070"></span>Attacker emission</span>
+      <span><span class="sw" style="background:#3fd68f"></span>Fair share (true work)</span></div><canvas id="chart" width="900" height="340"></canvas></div>
+    <div class="panel" style="margin-top:16px">
+      <h3>Which scheme leaks least?</h3><p class="hint">All five scoring schemes on the identical population. Gold row is the scheme selected on the left.</p><div class="tablewrap">
+      <table><thead><tr><th>Scheme</th><th>Attacker</th><th>Fair</th><th>Leakage pp</th><th>Gini</th><th>Rank r</th></tr></thead>
+      <tbody id="compare"></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer>Deterministic local simulation (seed 42). Attackers present inflated scores; only “gullible”
+validators accept them. This is a design-exploration tool — not a security guarantee for any live subnet.
+Open source, MIT. Built during the 2026 Bittensor Global Hackathon (Track 2), AI-assisted.</footer>
+<script>
+"use strict";
+// JS port of the Python engine in ../incentivelab/engine.py (same model).
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PRESETS={"honest-baseline":{honest:48},"weight-copy":{honest:40,weight_copy:8},
+"sybil-flood":{honest:32,sybil:24},"collusion-ring":{honest:38,collusion:10},
+"lazy-miners":{honest:36,lazy:12},"mixed-attack":{honest:34,lazy:4,weight_copy:4,sybil:8,collusion:6}};
+const SCHEMES=["naive_mean","median","trimmed_mean","ema","commit_reveal"];
+function presented(s,q,best){return s==="lazy"?q*.92:s==="weight_copy"?best*.97:s==="collusion"?Math.min(1,q+.38):q}
+function trueC(s,q,sybilN){return s==="lazy"?q*.3:s==="weight_copy"?q*.25:s==="sybil"?q/Math.max(1,sybilN):s==="collusion"?q*.6:q}
+function run(cfg,scheme){
+  const rng=mulberry32(cfg.seed); const gauss=()=>(rng()+rng()+rng()-1.5)*2*.05;
+  const miners=[]; let uid=0;
+  for(const [s,c] of Object.entries(cfg.pop)) for(let i=0;i<c;i++){
+    const q=.45+rng()*.53; miners.push({uid:uid++,strategy:s,quality:q,true:trueC(s,q,cfg.pop.sybil||0)});}
+  const best=Math.max(...miners.filter(m=>m.strategy==="honest").map(m=>m.quality),.9);
+  const totalTrue=miners.reduce((a,m)=>a+m.true,0);
+  const fair=miners.filter(m=>m.strategy!=="honest").reduce((a,m)=>a+m.true,0)/totalTrue;
+  const gullible=Math.round(cfg.validators*cfg.gullible);
+  let ema=null; const cum=miners.map(()=>0); const series=[]; let supp=null;
+  for(let r=0;r<cfg.rounds;r++){
+    const scores=miners.map(()=>[]);
+    for(let v=0;v<cfg.validators;v++) for(const m of miners){
+      let base;
+      if(m.strategy!=="honest"&&v<gullible){base=presented(m.strategy,m.quality,best);
+        if(scheme==="commit_reveal")base=m.true+(base-m.true)*.3;}
+      else base=m.strategy!=="honest"?m.true:m.quality;
+      scores[m.uid].push(Math.max(0,base+gauss()));}
+    let w=scores.map(sc=>{
+      if(scheme==="median"){const s=[...sc].sort((a,b)=>a-b);return s[Math.floor(s.length/2)];}
+      if(scheme==="trimmed_mean"){const s=[...sc].sort((a,b)=>a-b);const k=Math.floor(s.length*.25);
+        const core=s.slice(k,s.length-k);return core.reduce((a,b)=>a+b,0)/core.length;}
+      return sc.reduce((a,b)=>a+b,0)/sc.length;});
+    if(scheme==="ema"){ema=ema?w.map((x,i)=>.25*x+.75*ema[i]):[...w];w=[...ema];}
+    const tot=w.reduce((a,b)=>a+b,0)||1; const shares=w.map(x=>x/tot);
+    shares.forEach((s,i)=>cum[i]+=s);
+    const atk=miners.filter(m=>m.strategy!=="honest").reduce((a,m)=>a+shares[m.uid],0);
+    series.push({round:r,attacker:atk,fair});
+    if(supp===null&&r>=2&&atk<=fair+.01)supp=r;
+  }
+  const avg=cum.map(c=>c/cfg.rounds);
+  const atkAvg=miners.filter(m=>m.strategy!=="honest").reduce((a,m)=>a+avg[m.uid],0);
+  const sorted=[...avg].sort((a,b)=>a-b); const n=sorted.length;
+  const gini=(2*sorted.reduce((a,x,i)=>a+(i+1)*x,0))/(n*sorted.reduce((a,b)=>a+b,0))-(n+1)/n;
+  const rank=v=>{const o=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]);const r=[];o.forEach(([,i],k)=>r[i]=k+1);return r};
+  const rx=rank(avg),ry=rank(miners.map(m=>m.true));
+  const mx=rx.reduce((a,b)=>a+b)/n,my=ry.reduce((a,b)=>a+b)/n;
+  const corr=rx.reduce((a,x,i)=>a+(x-mx)*(ry[i]-my),0)/
+    Math.sqrt(rx.reduce((a,x)=>a+(x-mx)**2,0)*ry.reduce((a,y)=>a+(y-my)**2,0));
+  return {scheme,series,metrics:{attacker:atkAvg,fair,leakage_pp:(atkAvg-fair)*100,gini,corr,supp}};
+}
+let last=null;
+function currentCfg(){
+  const preset=document.getElementById("preset").value;
+  const pop={...PRESETS[preset]};
+  const atk=+document.getElementById("attackers").value;
+  const key=Object.keys(pop).find(k=>k!=="honest");
+  if(key)pop[key]=atk;
+  return {preset,seed:42,rounds:+document.getElementById("rounds").value,validators:16,
+    gullible:+document.getElementById("gullible").value/100,pop};
+}
+function draw(series){
+  const c=document.getElementById("chart"),x=c.getContext("2d");
+  x.clearRect(0,0,c.width,c.height);
+  const maxY=Math.max(.1,...series.map(p=>p.attacker))*1.45,pad=44,W=c.width-pad-12,H=c.height-pad-16;
+  x.strokeStyle="rgba(132,150,181,.18)";x.fillStyle="#8496b5";x.font="13px system-ui";
+  for(let i=0;i<=4;i++){const y=12+H-(H*i/4);x.beginPath();x.moveTo(pad,y);x.lineTo(pad+W,y);x.stroke();
+    x.fillText((maxY*i/4*100).toFixed(0)+"%",6,y+4);}
+  const line=(get,color,dash)=>{x.strokeStyle=color;x.lineWidth=2.5;x.setLineDash(dash||[]);x.beginPath();
+    series.forEach((p,i)=>{const px=pad+W*i/(series.length-1),py=12+H-H*get(p)/maxY;
+      i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.setLineDash([]);};
+  // leakage area between attacker and fair
+  x.beginPath();series.forEach((p,i)=>{const px=pad+W*i/(series.length-1),py=12+H-H*p.attacker/maxY;i?x.lineTo(px,py):x.moveTo(px,py)});
+  for(let i=series.length-1;i>=0;i--){const p=series[i];x.lineTo(pad+W*i/(series.length-1),12+H-H*p.fair/maxY)}
+  x.closePath();x.fillStyle="rgba(255,112,112,.13)";x.fill();
+  line(p=>p.fair,"#3fd68f",[6,5]); line(p=>p.attacker,"#ff7070");
+  const lastP=series[series.length-1];
+  x.fillStyle="#ff7070";x.font="bold 14px system-ui";
+  x.fillText((lastP.attacker*100).toFixed(1)+"%",pad+W-46,Math.max(18,12+H-H*lastP.attacker/maxY-8));
+}
+function refresh(){
+  document.getElementById("gullibleVal").textContent=document.getElementById("gullible").value+"%";
+  document.getElementById("attackersVal").textContent=document.getElementById("attackers").value;
+  document.getElementById("roundsVal").textContent=document.getElementById("rounds").value;
+  const cfg=currentCfg(), scheme=document.getElementById("scheme").value;
+  const rows=SCHEMES.map(s=>run(cfg,s)); last={cfg,scheme,rows};
+  const cur=rows.find(r=>r.scheme===scheme), m=cur.metrics;
+  const pct=v=>(v*100).toFixed(2)+"%";
+  document.getElementById("mAttacker").textContent=pct(m.attacker);
+  document.getElementById("mFair").textContent=pct(m.fair);
+  const leak=document.getElementById("mLeak");
+  leak.textContent=(m.leakage_pp>=0?"+":"")+m.leakage_pp.toFixed(2)+" pp";
+  leak.className="v "+(m.leakage_pp>2?"bad":"good");
+  document.getElementById("mSupp").textContent=m.supp===null?"never":m.supp;
+  draw(cur.series);
+  const best=[...rows].sort((a,b)=>a.metrics.leakage_pp-b.metrics.leakage_pp)[0];
+  const presetName=document.getElementById("preset").selectedOptions[0].textContent;
+  document.getElementById("verdict").innerHTML=
+    `<b>Verdict:</b> under ${presetName.toLowerCase()}, <b>${scheme.replaceAll("_"," ")}</b> leaks `+
+    `<b>${m.leakage_pp>=0?"+":""}${m.leakage_pp.toFixed(2)} pp</b> of emission to attackers. `+
+    (best.scheme===scheme?`That is already the tightest of the five schemes.`:
+    `Tightest here is <b>${best.scheme.replaceAll("_"," ")}</b> at ${best.metrics.leakage_pp>=0?"+":""}${best.metrics.leakage_pp.toFixed(2)} pp.`);
+  const maxLeak=Math.max(1,...rows.map(r=>Math.abs(r.metrics.leakage_pp)));
+  document.getElementById("compare").innerHTML=rows.map(r=>
+    `<tr class="${r.scheme===scheme?"sel":""}"><td>${r.scheme}</td><td>${pct(r.metrics.attacker)}</td>`+
+    `<td>${pct(r.metrics.fair)}</td><td>${r.metrics.leakage_pp>=0?"+":""}${r.metrics.leakage_pp.toFixed(2)}<span class="leakbar" style="width:${Math.round(56*Math.abs(r.metrics.leakage_pp)/maxLeak)}px"></span></td>`+
+    `<td>${r.metrics.gini.toFixed(3)}</td><td>${r.metrics.corr.toFixed(3)}</td></tr>`).join("");
+}
+function download(name,text,type){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href);}
+document.getElementById("run").onclick=refresh;
+["preset","scheme","gullible","attackers","rounds"].forEach(id=>
+  document.getElementById(id).addEventListener("input",refresh));
+document.getElementById("preset").addEventListener("change",e=>{
+  const pop=PRESETS[e.target.value];const key=Object.keys(pop).find(k=>k!=="honest");
+  if(key)document.getElementById("attackers").value=pop[key];refresh();});
+document.getElementById("exportJson").onclick=()=>
+  download("incentivelab-report.json",JSON.stringify(last,null,2),"application/json");
+document.getElementById("exportMd").onclick=()=>{
+  const rows=last.rows.map(r=>`| ${r.scheme} | ${(r.metrics.attacker*100).toFixed(2)}% | `+
+    `${(r.metrics.fair*100).toFixed(2)}% | ${r.metrics.leakage_pp>=0?"+":""}${r.metrics.leakage_pp.toFixed(2)} |`).join("\n");
+  download("incentivelab-report.md",
+    `# IncentiveLab report — ${last.cfg.preset}\n\n| Scheme | Attacker | Fair | Leakage pp |\n|---|---:|---:|---:|\n${rows}\n\n_Local deterministic simulation. Not a security guarantee._\n`,
+    "text/markdown");};
+refresh();
+</script>
+</body>
+</html>
